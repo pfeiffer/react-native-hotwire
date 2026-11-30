@@ -1,8 +1,9 @@
 // swift-tools-version: 5.9
 
-// The Expo-free part of the iOS module, for XCTest: the vendored Hotwire Native sources
-// and the view controller that fits them to React Native screens. The app consumes the
-// module through RNHotwire.podspec; this package only serves `xcodebuild test`.
+// The Expo-free part of the iOS module, for XCTest: the vendored Hotwire Native sources,
+// the session that wraps them and the view controller that fits them to React Native
+// screens. The app consumes the module through RNHotwire.podspec; this package only
+// serves `xcodebuild test`.
 import PackageDescription
 
 let package = Package(
@@ -30,6 +31,8 @@ let package = Package(
         "Vendor/HotwireNative/Turbo/WebView/ScriptMessage.swift",
         "Vendor/HotwireNative/Turbo/WebView/WebViewBridge.swift",
         "HotwireConfig.swift",
+        "HotwiredSession.swift",
+        "HotwiredSessionManager.swift",
         "HotwiredVisitableViewController.swift",
       ],
       resources: [.copy("Vendor/HotwireNative/Turbo/WebView/turbo.js")]

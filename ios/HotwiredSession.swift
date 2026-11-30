@@ -21,6 +21,7 @@ protocol HotwiredSessionSubscriber: AnyObject {
 final class HotwiredSession: NSObject {
   let handle: String
   private let webViewConfiguration: WKWebViewConfiguration
+  private let injectedJavaScriptBeforeContentLoaded: String
   private weak var subscriber: HotwiredSessionSubscriber?
 
   init(
@@ -30,16 +31,8 @@ final class HotwiredSession: NSObject {
   ) {
     self.handle = handle
     self.webViewConfiguration = webViewConfiguration
+    self.injectedJavaScriptBeforeContentLoaded = injectedJavaScriptBeforeContentLoaded
     super.init()
-    let userContentController = webViewConfiguration.userContentController
-    userContentController.add(self, name: "nativeApp")
-    userContentController.addUserScript(
-      WKUserScript(
-        source: injectedJavaScriptBeforeContentLoaded,
-        injectionTime: .atDocumentStart,
-        forMainFrameOnly: true
-      )
-    )
   }
 
   private(set) lazy var turboSession: Session = makeSession()
@@ -49,13 +42,30 @@ final class HotwiredSession: NSObject {
   }
 
   private func makeSession() -> Session {
-    let session = Session(webViewConfiguration: webViewConfiguration)
+    let session = Session(webViewConfiguration: makeWebViewConfiguration())
     session.delegate = self
     session.pathConfiguration = Hotwire.config.pathConfiguration
     session.webView.allowsLinkPreview = false
     session.webView.scrollView.contentInsetAdjustmentBehavior = .never
     session.webView.uiDelegate = self
     return session
+  }
+
+  /// A web view copies its configuration but shares the content controller in it, on which
+  /// the session's bridge registers Turbo's message handler. A web view rebuilt after its
+  /// process died gets a controller of its own, or the registration finds the old one's.
+  private func makeWebViewConfiguration() -> WKWebViewConfiguration {
+    let configuration = webViewConfiguration.copy() as! WKWebViewConfiguration
+    configuration.userContentController = WKUserContentController()
+    configuration.userContentController.add(self, name: "nativeApp")
+    configuration.userContentController.addUserScript(
+      WKUserScript(
+        source: injectedJavaScriptBeforeContentLoaded,
+        injectionTime: .atDocumentStart,
+        forMainFrameOnly: true
+      )
+    )
+    return configuration
   }
 
   // MARK: Web content process termination
