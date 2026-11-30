@@ -54,7 +54,10 @@ Modified files, each marked with a `react-native-hotwire:` comment:
   snapshot before it issues the request, as Turbo's own `BrowserAdapter` does. Upstream
   issues the request first; a visit given a preloaded response handles it synchronously
   there, and the cached snapshot's render that followed cancelled the response's render, so
-  a visit to a page with a cached snapshot never completed.
+  a visit to a page with a cached snapshot never completed. Also, `visitProposedToLocation`
+  ignores a proposal that will not render (`willRender: false`), the visit Turbo proposes after a
+  frame navigation with `data-turbo-action`. Upstream posts its options, whose page snapshot
+  and function postMessage cannot clone, so the proposal threw a `DataCloneError`.
 
 Replaced by our own files in `ios/`:
 

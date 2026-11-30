@@ -111,6 +111,11 @@
     // Adapter interface
 
     visitProposedToLocation(location, options) {
+      // react-native-hotwire: a frame navigation with data-turbo-action is proposed as a visit that
+      // does not render, after the frame has rendered and replaced the URL. Its options carry a page
+      // snapshot and a function, which postMessage cannot clone, so posting them throws.
+      if (options.willRender === false) return
+
       if (window.Turbo && Turbo.navigator.locationWithActionIsSamePage(location, options.action)) {
         // Scroll to the anchor on the page
         this.postMessage("visitProposalScrollingToAnchor", { location: location.toString(), options: options })
